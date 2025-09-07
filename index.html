@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0ea5e9"/>
+  <title>Pocket Tycoon PRO — Offline Simulator</title>
+  <!-- =====================
+       ADSENSE (WEB) PLACEHOLDER
+       Troque data-ad-client e data-ad-slot pelos seus IDs reais após aprovação do domínio.
+       ===================== -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=SEU_ID_ADSENSE"
+     crossorigin="anonymous"></script>
+  
+  <style>
+    /* ==========================
+       TEMA E DESIGN PROFISSIONAL
+       - Suporte a temas (claro/escuro/alto contraste)
+       - Layout mobile-first, full-bleed com safe-area
+       - Tipografia responsiva e acessível
+       ========================== */
+    :root{
+      --radius: 16px;
+      --shadow-sm: 0 4px 14px rgba(0,0,0,.16);
+      --shadow-md: 0 10px 28px rgba(0,0,0,.24);
+
+      /* Tema base (claro) */
+      --bg: #0b1020;
+      --bg-soft: #0f162e;
+      --panel: #121a36;
+      --panel-2: #0d152c;
+      --text: #e6f0ff;
+      --muted: #a2b4d6;
+      --primary: #0ea5e9;  /* sky-500 */
+      --primary-2: #38bdf8; /* sky-400 */
+      --accent: #22c55e;   /* green-500 */
+      --warn: #f59e0b;     /* amber-500 */
+      --danger: #ef4444;   /* red-500 */
+      --good: #10b981;     /* emerald-500 */
+      --link: #93c5fd;     /* blue-300 */
+    }
+    [data-theme="light"]{
+      --bg: #f6f7fb;
+      --bg-soft: #eef1f8;
+      --panel: #ffffff;
+      --panel-2: #f3f6fc;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-2: #60a5fa;
+      --accent: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --good: #059669;
+      --link: #1d4ed8;
+    }
+    [data-theme="high"]{
+      --bg: #000001;
+      --bg-soft: #000005;
+      --panel: #01040f;
+      --panel-2: #000a1e;
+      --text: #ffffff;
+      --muted: #cfd9ff;
+      --primary: #00ffff;
+      --primary-2: #7ffcff;
+      --accent: #7fff00;
+      --warn: #ffd000;
+      --danger: #ff4269;
+      --good: #25ff9f;
+      --link: #7fb3ff;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 50% -10%, var(--bg-soft) 0%, var(--bg) 60%);
+      line-height:1.45;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Safe areas para iOS */
+    .safe{padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right));}
+
+    /* HEADER */
+    .header{position:sticky; top:0; z-index:50; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.15)); border-bottom:1px solid rgba(255,255,255,.06)}
+    .header .wrap{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px}
+    .brand{display:flex; align-items:center; gap:10px}
+    .logo{width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg, var(--primary), var(--accent)); box-shadow: var(--shadow-sm)}
+    .title{font-weight:900; letter-spacing:.3px}
+    .pill{display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.06); padding:8px 12px; border-radius:999px; font-weight:800}
+    .pill .dot{width:8px; height:8px; border-radius:999px; background:var(--good)}
+
+    /* APP */
+    .app{max-width:900px; margin:0 auto; padding-bottom:30vh}
+
+    /* STATUS CARDS */
+    .status{display:grid; grid-template-columns: 1fr 1fr; gap:10px; padding:12px}
+    @media(min-width:560px){ .status{grid-template-columns: 1fr 1fr 1fr 1fr;} }
+    .card{background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:12px; box-shadow:var(--shadow-sm)}
+    .card h3{margin:0 0 4px; font-size:13px; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.5px}
+    .card .val{font-size:22px; font-weight:900}
+
+    /* LOJA */
+    .panel{margin:12px; border-radius:var(--radius); overflow:hidden; border:1px solid rgba(255,255,255,.08); box-shadow:var(--shadow-sm)}
+    .panel-header{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03))}
+    .panel-title{font-weight:900}
+    .panel-actions{display:flex; gap:8px}
+    .chip{display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); font-size:12px; font-weight:800}
+
+    .store{display:grid; grid-template-columns:1fr; gap:10px; padding:12px; background:linear-gradient(180deg, rgba(255,255,255,.02), transparent)}
+    @media(min-width:680px){ .store{grid-template-columns:1fr 1fr;}}
+    .item{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px; border-radius:14px; background:var(--panel); border:1px solid rgba(255,255,255,.08)}
+    .meta{display:flex; align-items:center; gap:10px}
+    .emoji{font-size:24px}
+    .name{font-weight:800}
+    .desc{font-size:12px; color:var(--muted)}
+    .qty{font-size:12px; color:var(--primary-2); font-weight:900}
+    .buy{border:none; border-radius:12px; padding:10px 12px; font-weight:900; background:linear-gradient(180deg, var(--primary-2), var(--primary)); color:#07121a; box-shadow: var(--shadow-sm)}
+    .buy:disabled{opacity:.45; filter:grayscale(1)}
+
+    /* TAP ZONE */
+    .tap-zone{position:fixed; left:0; right:0; bottom:0; z-index:40; padding:12px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.65) 40%, rgba(0,0,0,.85));}
+    .tap-btn{width:100%; padding:18px; font-size:20px; font-weight:900; letter-spacing:.5px; border:none; border-radius:20px; color:#06140c; background:linear-gradient(180deg, #34d399, #22c55e); box-shadow:0 10px 20px rgba(34,197,94,.35), inset 0 1px 0 rgba(255,255,255,.25); touch-action: manipulation}
+    .tap-btn:active{transform: translateY(1px); filter: saturate(1.15)}
+    .progress{height:12px; background: rgba(255,255,255,.08); border-radius:999px; overflow:hidden; margin-top:8px}
+    .progress > div{height:100%; background: linear-gradient(90deg, var(--accent), #10b981); width:0%}
+
+    /* EVENTOS & TOASTS */
+    .event{margin:10px 12px 0; padding:12px; border-radius:14px; border:1px dashed rgba(255,255,255,.18); background:rgba(255,255,255,.04); font-size:14px}
+    .toasts{position:fixed; top:12px; left:0; right:0; display:flex; flex-direction:column; gap:8px; align-items:center; pointer-events:none; z-index:60}
+    .toast{pointer-events:auto; background:var(--panel); border:1px solid rgba(255,255,255,.14); padding:10px 12px; border-radius:12px; box-shadow:var(--shadow-md); max-width:92%}
+
+    /* MODAL */
+    .modal{position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:flex-end; justify-content:center; z-index:70}
+    .sheet{background:var(--panel-2); border:1px solid rgba(255,255,255,.12); border-top-left-radius:18px; border-top-right-radius:18px; width:100%; max-width:900px; padding:14px}
+    .sheet h2{margin:0 0 6px}
+    .row{display:flex; gap:10px; align-items:center}
+    .row.wrap{flex-wrap:wrap}
+    .btn{border:none; border-radius:12px; padding:10px 12px; font-weight:900; background:#0b5c83; color:#e8f7ff}
+    .btn.alt{background:#403d8f}
+    .btn.ghost{background:transparent; border:1px solid rgba(255,255,255,.18)}
+    .btn.danger{background:#7f1d1d}
+    .switch{display:inline-flex; align-items:center; gap:8px}
+    .switch input{appearance:none; width:42px; height:26px; border-radius:999px; background:#334155; position:relative; outline:none}
+    .switch input::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#fff; border-radius:999px; transition:.2s}
+    .switch input:checked{background:#22c55e}
+    .switch input:checked::after{transform:translateX(16px)}
+
+    /* AD SLOTS */
+    .ad-slot{margin:8px 12px; border-radius:12px; overflow:hidden; border:1px dashed rgba(255,255,255,.15); background: rgba(255,255,255,.03)}
+    .ad-label{font-size:10px; color:var(--muted); padding:4px 8px}
+
+    /* FOOTER */
+    .footer{padding:18px 12px 26vh; color:var(--muted); font-size:12px}
+    .link{color:var(--link); text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="header safe" role="banner">
+    <div class="wrap">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title" aria-label="Pocket Tycoon PRO">🏙️ Pocket Tycoon PRO</div>
+          <div style="font-size:12px; color:var(--muted)">Offline • Salva no aparelho</div>
+        </div>
+      </div>
+      <div class="pill" aria-live="polite" id="coinsPill">🪙 0 <span class="dot"></span></div>
+    </div>
+  </div>
+
+  <!-- ========= AD TOP ========= -->
+  <div class="ad-slot">
+    <div class="ad-label">Publicidade</div>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="SEU_ID_ADSENSE"
+         data-ad-slot="SLOT_TOPO"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+  </div>
+
+  <main class="app" role="main">
+    <section class="status">
+      <div class="card"><h3>Moedas</h3><div class="val" id="coins">0</div></div>
+      <div class="card"><h3>CPS</h3><div class="val" id="cps">0/s</div></div>
+      <div class="card"><h3>Toque</h3><div class="val" id="tapStat">+1</div></div>
+      <div class="card"><h3>Prestígio</h3><div class="val" id="prestigeStat">0</div></div>
+    </section>
+
+    <section class="panel" aria-labelledby="storeTitle">
+      <div class="panel-header safe">
+        <div class="panel-title" id="storeTitle">Negócios</div>
+        <div class="panel-actions">
+          <span class="chip" id="chipTap">Toque +1</span>
+          <button class="btn ghost" id="btnSettings" aria-haspopup="dialog" aria-controls="modalSettings">⚙️</button>
+        </div>
+      </div>
+      <div class="store" id="store" aria-live="polite"></div>
+      <div class="safe">
+        <div class="event" id="eventBox" style="display:none"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="btnUpgradeTap">Upgradear Toque</button>
+          <button class="btn alt" id="btnPrestige">Prestígio</button>
+          <button class="btn danger" id="btnReset">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========= AD MIDDLE ========= -->
+    <div class="ad-slot">
+      <div class="ad-label">Publicidade</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="SEU_ID_ADSENSE"
+           data-ad-slot="SLOT_MEIO"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+    </div>
+
+    <section class="footer safe">
+      <div>💡 Dica: segure o botão de trabalhar para auto-cliques rápidos.</div>
+      <div>📦 O progresso é salvo automaticamente (localStorage).</div>
+      <div>🛡️ Sem internet? Tudo funciona offline.</div>
+      <div style="margin-top:8px">Feito com ❤️ para mobile. <a class="link" href="#" id="openChangelog">Ver mudanças</a></div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========= TAP AREA ========= -->
+  <div class="tap-zone safe">
+    <button class="tap-btn" id="btnTap">💸 TRABALHAR (toque)</button>
+    <div class="progress"><div id="barFill"></div></div>
+  </div>
+
+  <!-- ========= SETTINGS ========= -->
+  <div class="modal" id="modalSettings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="settingsTitle">Configurações</h2>
+        <button class="btn ghost" id="closeSettings">✖</button>
+      </div>
+      <div class="row wrap" style="margin-top:8px">
+        <label class="switch">Tema claro <input type="checkbox" id="toggleTheme"></label>
+        <label class="switch">Alto contraste <input type="checkbox" id="toggleHigh"></label>
+        <label class="switch">Som <input type="checkbox" id="toggleSound" checked></label>
+        <label class="switch">Vibração <input type="checkbox" id="toggleHaptics" checked></label>
+        <label class="switch">Animações <input type="checkbox" id="toggleAnim" checked></label>
+      </div>
+      <div class="row wrap" style="margin-top:10px; gap:8px">
+        <button class="btn" id="btnExport">Exportar Save</button>
+        <button class="btn ghost" id="btnImport">Importar Save</button>
+        <button class="btn danger" id="btnFullWipe">Apagar Tudo</button>
+      </div>
+      <div style="margin-top:10px; color:var(--muted); font-size:12px">Versão 1.0.0 • Build web</div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    // ===============================
+    // ENGINE & STATE
+    // ===============================
+    const $ = s => document.querySelector(s);
+    const $on = (el, ev, fn, opts) => el.addEventListener(ev, fn, opts);
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const HAPTICS = { vibrate(ms){ try{ if(settings.haptics && navigator.vibrate) navigator.vibrate(ms); }catch(e){} } };
+
+    const state = {
+      coins: 0,
+      tap: 1,
+      prestige: 0,
+      items: [
+        { id:'limonada', name:'Limonada', emoji:'🥤', base:15, cps:0.2, qty:0, desc:'Vende copos na esquina' },
+        { id:'banca', name:'Banca', emoji:'📰', base:80, cps:1, qty:0, desc:'Jornal, doce e água' },
+        { id:'loja', name:'Loja', emoji:'🏪', base:450, cps:4, qty:0, desc:'Mini mercadinho local' },
+        { id:'oficina', name:'Oficina', emoji:'🛠️', base:1800, cps:12, qty:0, desc:'Conserta de tudo' },
+        { id:'startup', name:'Startup', emoji:'💻', base:9000, cps:55, qty:0, desc:'App que dá bom' },
+        { id:'estudio', name:'Estúdio', emoji:'🎬', base:25000, cps:160, qty:0, desc:'Vídeos virais' },
+        { id:'fazenda', name:'Fazenda', emoji:'🌾', base:90000, cps:520, qty:0, desc:'Orgânicos premium' },
+      ],
+      last: Date.now(),
+    };
+
+    const settings = {
+      theme: 'dark', // 'light' | 'dark' | 'high'
+      sound: true,
+      haptics: true,
+      anim: true,
+    };
+
+    const SOUND = (function(){
+      const ctx = typeof window !== 'undefined' && 'AudioContext' in window ? new AudioContext() : null;
+      function beep(freq=440, dur=0.06, vol=0.02){
+        if(!ctx || !settings.sound) return;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.00001, t + dur);
+        o.connect(g).connect(ctx.destination);
+        o.start(t); o.stop(t + dur);
+      }
+      return { beep };
+    })();
+
+    // LOAD SAVE
+    try{
+      const saved = JSON.parse(localStorage.getItem('pt_pro_save')||'null');
+      if(saved){ Object.assign(state, saved.state||{}); Object.assign(settings, saved.settings||{}); applyTheme(); }
+    }catch(err){ /* noop */ }
+
+    // UI REFS
+    const coinsPill = $('#coinsPill');
+    const coinsEl = $('#coins');
+    const cpsEl = $('#cps');
+    const tapStat = $('#tapStat');
+    const prestigeStat = $('#prestigeStat');
+    const chipTap = $('#chipTap');
+    const storeEl = $('#store');
+    const eventBox = $('#eventBox');
+    const toasts = $('#toasts');
+    const btnTap = $('#btnTap');
+    const barFill = $('#barFill');
+
+    const btnUpgradeTap = $('#btnUpgradeTap');
+    const btnPrestige = $('#btnPrestige');
+    const btnReset = $('#btnReset');
+
+    const modalSettings = $('#modalSettings');
+    const btnSettings = $('#btnSettings');
+    const closeSettings = $('#closeSettings');
+    const toggleTheme = $('#toggleTheme');
+    const toggleHigh = $('#toggleHigh');
+    const toggleSound = $('#toggleSound');
+    const toggleHaptics = $('#toggleHaptics');
+    const toggleAnim = $('#toggleAnim');
+
+    const btnExport = $('#btnExport');
+    const btnImport = $('#btnImport');
+    const btnFullWipe = $('#btnFullWipe');
+
+    // HELPERS
+    function fmt(n){
+      if(!isFinite(n)) return '∞';
+      if(n < 1000) return Math.floor(n).toString();
+      const u = ['K','M','B','T','Q','Qn','Sx','Sp','O','N'];
+      let i = -1, x = n;
+      while(x >= 1000 && i < u.length-1){ x/=1000; i++; }
+      return x.toFixed(2) + u[i];
+    }
+    function costFor(item){ return Math.ceil(item.base * Math.pow(1.12, item.qty)); }
+    function cps(){ return (state.items.reduce((s,i)=> s + i.cps * i.qty, 0)) * (1 + state.prestige * 0.1); }
+
+    function applyTheme(){
+      if(settings.theme==='light') document.documentElement.setAttribute('data-theme','light');
+      else if(settings.theme==='high') document.documentElement.setAttribute('data-theme','high');
+      else document.documentElement.removeAttribute('data-theme');
+      toggleTheme.checked = settings.theme==='light';
+      toggleHigh.checked = settings.theme==='high';
+      toggleSound.checked = settings.sound;
+      toggleHaptics.checked = settings.haptics;
+      toggleAnim.checked = settings.anim;
+    }
+
+    function render(){
+      coinsEl.textContent = fmt(state.coins);
+      cpsEl.textContent = fmt(cps()) + '/s';
+      tapStat.textContent = '+' + state.tap;
+      prestigeStat.textContent = state.prestige;
+      chipTap.textContent = 'Toque +' + state.tap;
+      coinsPill.innerHTML = '🪙 ' + fmt(state.coins) + ' <span class="dot"></span>';
+
+      // progress bar de 1s
+      const now = Date.now();
+      const ms = now - state.last;
+      barFill.style.width = ((ms % 1000)/10) + '%';
+
+      // loja
+      storeEl.innerHTML = '';
+      state.items.forEach(it=>{
+        const cost = costFor(it);
+        const can = state.coins >= cost;
+        const el = document.createElement('div');
+        el.className = 'item';
+        el.innerHTML = `
+          <div class="meta">
+            <div class="emoji">${it.emoji}</div>
+            <div>
+              <div class="name">${it.name} <span class="qty">×${it.qty}</span></div>
+              <div class="desc">+${fmt(it.cps)}/s cada • Custa ${fmt(cost)}</div>
+            </div>
+          </div>
+          <button class="buy" ${can?'':'disabled'} data-id="${it.id}">Comprar</button>
+        `;
+        storeEl.appendChild(el);
+      });
+
+      // inicializa/refresh dos blocos de anúncios
+      try{ (adsbygoogle = window.adsbygoogle || []).push({}); } catch(e){}
+    }
+
+    // SAVE
+    function save(){
+      try{ localStorage.setItem('pt_pro_save', JSON.stringify({ state, settings })); }catch(e){}
+    }
+    setInterval(save, 5000);
+    window.addEventListener('beforeunload', save);
+
+    // EVENTS UI
+    function toast(msg){
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      toasts.appendChild(t);
+      if(settings.anim) t.animate([{opacity:0, transform:'translateY(-6px)'},{opacity:1, transform:'translateY(0)'}],{duration:160, easing:'ease-out'});
+      setTimeout(()=>{
+        if(settings.anim) t.animate([{opacity:1},{opacity:0}],{duration:160});
+        setTimeout(()=> t.remove(), 150);
+      }, 2800);
+    }
+    function flash(msg){
+      const box = eventBox; box.style.display='block'; box.innerHTML = msg;
+      if(settings.anim) box.animate([{opacity:0},{opacity:1}],{duration:140});
+      clearTimeout(flash._t);
+      flash._t = setTimeout(()=>{ if(settings.anim) box.animate([{opacity:1},{opacity:0}],{duration:180}); setTimeout(()=> box.style.display='none', 170); }, 4200);
+    }
+
+    // CORE LOOP
+    function tick(){
+      const now = Date.now();
+      const dt = Math.min(2000, now - state.last);
+      const s = dt / 1000;
+      state.last = now;
+      state.coins += cps() * s;
+      if(Math.random() < 0.0025 * s) randomEvent();
+      render();
+    }
+    setInterval(tick, 100);
+
+    function randomEvent(){
+      const r = Math.random();
+      if(r < .4){
+        const bonus = Math.ceil(cps()*6 + 10);
+        state.coins += bonus;
+        flash(`⚡ Boom de vendas! Ganhou ${fmt(bonus)} moedas.`);
+        SOUND.beep(660, .08, .03); HAPTICS.vibrate(15);
+      } else if(r < .75){
+        state.tap += 1;
+        flash('💪 Motivação! Toque +1 nesta sessão.');
+        SOUND.beep(520, .08, .03); HAPTICS.vibrate(10);
+      } else {
+        const idx = Math.floor(Math.random()*state.items.length);
+        const it = state.items[idx];
+        const orig = it.base; it.base = Math.ceil(it.base * 0.75);
+        flash(`🏷️ Promoção relâmpago em <strong>${it.name}</strong>! Próxima unidade com 25% OFF (15s).`);
+        setTimeout(()=>{ it.base = orig; render(); }, 15000);
+      }
+    }
+
+    // INTERAÇÕES
+    function doTap(){
+      const mult = 1 + state.prestige * 0.1;
+      state.coins += state.tap * mult;
+      if(settings.anim) btnTap.animate([{ transform:'scale(1)' },{ transform:'scale(.985)' },{ transform:'scale(1)'}],{duration:120});
+      SOUND.beep(440, .04, .03); HAPTICS.vibrate(6);
+      render();
+    }
+    $on(btnTap, 'click', e=>{ e.preventDefault(); doTap(); });
+    let holding = false, holdId = 0;
+    function startHold(){ if(holding) return; holding = true; holdId = setInterval(()=> doTap(), 95); }
+    function endHold(){ holding = false; clearInterval(holdId); }
+    $on(btnTap, 'touchstart', e=>{ e.preventDefault(); startHold(); });
+    $on(btnTap, 'mousedown', e=>{ startHold(); });
+    $on(window, 'touchend', endHold);
+    $on(window, 'mouseup', endHold);
+    $on(window, 'mouseleave', endHold);
+
+    $on(storeEl, 'click', (e)=>{
+      const b = e.target.closest('button.buy'); if(!b) return;
+      const id = b.getAttribute('data-id');
+      const it = state.items.find(x=>x.id===id);
+      const cost = costFor(it);
+      if(state.coins >= cost){
+        state.coins -= cost; it.qty++;
+        toast(`Comprou ${it.emoji} ${it.name}!`);
+        SOUND.beep(760, .06, .02); HAPTICS.vibrate(8);
+        render();
+      } else {
+        toast(`Faltam ${fmt(cost - state.coins)} moedas.`);
+      }
+    });
+
+    $on(btnUpgradeTap, 'click', ()=>{
+      const cost = Math.ceil(25 * Math.pow(1.35, state.tap-1));
+      if(state.coins >= cost){
+        state.coins -= cost; state.tap++;
+        flash(`👆 Upgrade! Toque agora +${state.tap}. (-${fmt(cost)})`);
+        SOUND.beep(840, .08, .03);
+        render();
+      } else { toast(`Precisa de ${fmt(cost)}.`); }
+    });
+
+    $on(btnPrestige, 'click', ()=>{
+      const earned = Math.floor(Math.sqrt((state.coins + cps()*120) / 5000));
+      if(earned <= 0){ toast('Junte mais moedas para ganhar Prestígio.'); return; }
+      if(confirm(`Converter em ${earned} ponto(s) de Prestígio? Isso zera dinheiro/negócios, mas dá bônus permanente.`)){
+        state.prestige += earned;
+        state.coins = 0; state.tap = 1; state.items.forEach(i=> i.qty = 0);
+        flash(`🌟 Prestígio +${earned}! Bônus total ${(state.prestige*10)}%`);
+        SOUND.beep(980, .1, .03); HAPTICS.vibrate(20);
+        save(); render();
+      }
+    });
+
+    $on(btnReset, 'click', ()=>{
+      if(confirm('Resetar o jogo? (Prestígio fica)')){
+        const p = state.prestige; Object.assign(state, { coins:0, tap:1, prestige:p }); state.items.forEach(i=> i.qty = 0);
+        flash('🔁 Jogo resetado.'); save(); render();
+      }
+    });
+
+    // SETTINGS
+    function openSettings(){ modalSettings.style.display='flex'; if(settings.anim) modalSettings.animate([{opacity:0},{opacity:1}],{duration:150}); }
+    function closeSettingsFn(){ if(settings.anim) modalSettings.animate([{opacity:1},{opacity:0}],{duration:150}); setTimeout(()=> modalSettings.style.display='none', 140); }
+    $on(btnSettings, 'click', openSettings); $on(closeSettings, 'click', closeSettingsFn);
+    $on(modalSettings, 'click', (e)=>{ if(e.target===modalSettings) closeSettingsFn(); });
+
+    $on(toggleTheme, 'change', ()=>{ settings.theme = toggleTheme.checked ? 'light' : 'dark'; applyTheme(); save(); });
+    $on(toggleHigh, 'change', ()=>{ settings.theme = toggleHigh.checked ? 'high' : 'dark'; applyTheme(); save(); });
+    $on(toggleSound, 'change', ()=>{ settings.sound = toggleSound.checked; save(); });
+    $on(toggleHaptics, 'change', ()=>{ settings.haptics = toggleHaptics.checked; save(); });
+    $on(toggleAnim, 'change', ()=>{ settings.anim = toggleAnim.checked; save(); });
+
+    // EXPORT/IMPORT SAVE
+    $on(btnExport, 'click', ()=>{
+      const blob = new Blob([localStorage.getItem('pt_pro_save')||'{}'], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='pocket-tycoon-save.json'; a.click();
+      setTimeout(()=> URL.revokeObjectURL(url), 1000);
+    });
+    $on(btnImport, 'click', async()=>{
+      const i = document.createElement('input'); i.type='file'; i.accept='.json'; i.click();
+      i.onchange = async()=>{
+        const file = i.files[0]; if(!file) return;
+        const txt = await file.text();
+        try{ const data = JSON.parse(txt); if(data.state){ Object.assign(state, data.state); } if(data.settings){ Object.assign(settings, data.settings); applyTheme(); }
+          toast('Save importado.'); save(); render(); }catch(err){ alert('Arquivo inválido.'); }
+      };
+    });
+    $on(btnFullWipe, 'click', ()=>{
+      if(confirm('Apagar TUDO (save e configs)?')){ localStorage.removeItem('pt_pro_save'); location.reload(); }
+    });
+
+    // ACCESSIBILITY: teclado
+    $on(window, 'keydown', (e)=>{ if(e.code==='Space'){ e.preventDefault(); doTap(); }});
+
+    // INIT
+    render();
+
+    // SAFE: ativar áudio no primeiro gesto (iOS)
+    $on(window, 'touchstart', ()=>{ try{ SOUND.beep(0,0,0); }catch(e){} }, { once:true });
+
+    // Changelog
+    $on(document.getElementById('openChangelog'), 'click', (e)=>{
+      e.preventDefault();
+      alert('v1.0.0 — UI nova, temas, sons, vibração, export/import, eventos, anúncios web.');
+    });
+  })();
+  </script>
+</body>
+</html>
